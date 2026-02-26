@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutuk | The Bridge - Connecting Two Worlds</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Locomotive Scroll -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.js"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dutuk: {
+                            maroon: "#800000",
+                            charcoal: "#1A1A1A",
+                            beige: "#FDFBF7",
+                            alabaster: "#F7F3EE"
+                        }
+                    },
+                    fontFamily: {
+                        display: ["'Playfair Display'", "serif"],
+                        sans: ["'Inter'", "sans-serif"]
+                    },
+                    boxShadow: {
+                        'luxury': '0 20px 60px -15px rgba(128, 0, 0, 0.08)',
+                        'ethereal': '0 30px 100px -20px rgba(0, 0, 0, 0.02)',
+                        'bubble': '0 10px 40px -10px rgba(128, 0, 0, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            opacity: 0.02;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translateZ(0);
+        }
+
+        /* ─── Floating Pill Navbar ─── */
+        #navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            width: auto;
+            max-width: calc(100vw - 48px);
+            padding: 12px 20px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, padding 0.4s ease;
+            white-space: nowrap;
+        }
+
+        #navbar.scrolled {
+            background: rgba(253, 251, 247, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-color: rgba(128, 0, 0, 0.08);
+            box-shadow: 0 8px 40px -12px rgba(26, 26, 26, 0.12), 0 2px 8px -4px rgba(128, 0, 0, 0.06);
+        }
+
+        .nav-links a {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            color: rgba(26, 26, 26, 0.45);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            padding: 4px 0;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #800000;
+            transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .nav-links a:hover {
+            color: #800000;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 14px;
+            background: rgba(26, 26, 26, 0.12);
+            margin: 0 20px;
+        }
+
+        /* CTA pill inside navbar */
+        .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            background: #800000;
+            color: #fff;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            text-decoration: none;
+            transition: background 0.4s ease, transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease;
+            box-shadow: 0 4px 18px -6px rgba(128, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-cta::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #1A1A1A;
+            transform: translateY(100%);
+            transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+            border-radius: inherit;
+        }
+
+        .nav-cta:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 28px -8px rgba(128, 0, 0, 0.4);
+        }
+
+        .nav-cta:hover::before {
+            transform: translateY(0);
+        }
+
+        .nav-cta span {
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 767px) {
+            #navbar {
+                padding: 10px 16px;
+                max-width: calc(100vw - 32px);
+                top: 16px;
+            }
+
+            .nav-links,
+            .nav-divider {
+                display: none !important;
+            }
+        }
+
+        .serif-italic {
+            font-style: italic;
+        }
+
+        /* Floating Bubble Component */
+        .bubble-card {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.07), 0 2px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px;
+            text-align: center;
+            user-select: none;
+            cursor: default;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+            flex-shrink: 0;
+            will-change: transform;
+        }
+
+        .bubble-card:hover {
+            transform: translateY(-4px) scale(1.04) !important;
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .bubble-card span {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #2c2c2c;
+            line-height: 1.5;
+        }
+
+        .bubble-card--sm {
+            width: 108px;
+            height: 108px;
+        }
+
+        /* The Bridge Visual */
+        .bridge-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        .hero-split {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .chaos-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #800000;
+            border-radius: 50%;
+            opacity: 0.1;
+            will-change: transform;
+        }
+
+        /* ── Mobile performance optimizations ── */
+        @media (max-width: 1023px) {
+
+            /* Hide noise overlay — saves a full-viewport compositing layer */
+            .noise {
+                display: none;
+            }
+
+            /* Hide chaos dots on mobile */
+            .chaos-dot {
+                display: none;
+            }
+        }
+
+        /* eco-group hover (replaces Tailwind group for eco-cards) */
+        .eco-group:hover .eco-group-hover\:scale-110 {
+            transform: scale(1.1);
+        }
+
+        .eco-group:hover .eco-group-hover\:text-white {
+            color: #fff;
+        }
+
+        /* Coming Soon badge on Playstore button */
+        .coming-soon-badge {
+            position: absolute;
+            top: -5px;
+            right: 0px;
+            background: #800000;
+            color: #fff;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(128, 0, 0, 0.2);
+            z-index: 2;
+        }
+
+        /* Hero WhatsApp button — sliding maroon fill on hover */
+        #hero-wa-btn {
+            position: relative;
+        }
+
+        .hero-wa-fill {
+            position: absolute;
+            inset: 0;
+            background: #800000;
+            border-radius: inherit;
+            transform: translateY(100%);
+            transition: transform 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #hero-wa-btn:hover .hero-wa-fill {
+            transform: translateY(0);
+        }
+
+        #hero-wa-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 12px 40px -12px rgba(128, 0, 0, 0.38) !important;
+            border-color: #800000;
+            color: #fff;
+        }
+
+        #hero-wa-btn:hover .hero-wa-label {
+            color: #fff;
+        }
+
+        /* Scroll-to-top button */
+        #scroll-top-btn {
+            position: fixed;
+            bottom: 36px;
+            right: 36px;
+            z-index: 9000;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #800000;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px -8px rgba(128, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.12);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px) scale(0.85);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #scroll-top-btn.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0) scale(1);
+        }
+
+        #scroll-top-btn:hover {
+            background: #1A1A1A;
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 14px 40px -10px rgba(26, 26, 26, 0.35);
+        }
+
+        #scroll-top-btn svg {
+            transition: transform 0.3s ease;
+        }
+
+        #scroll-top-btn:hover svg {
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 767px) {
+            #scroll-top-btn {
+                bottom: 24px;
+                right: 20px;
+                width: 44px;
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-dutuk-beige text-dutuk-charcoal font-sans antialiased overflow-x-hidden" data-scroll-container>
+    <div class="noise"></div>
+
+    <!-- Header / Navbar - Floating Pill -->
+    <nav id="navbar">
+        <!-- Logo -->
+        <a href="/"
+            style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-right:28px;">
+            <img src="favicon.png" alt="Dutuk Logo" style="width:32px;height:32px;object-fit:contain;">
+            <span
+                style="font-family:'Playfair Display',serif;font-weight:700;font-size:18px;letter-spacing:-0.02em;color:#1A1A1A;">Dutuk</span>
+        </a>
+
+        <!-- Desktop nav links -->
+        <div class="nav-links" style="display:flex;align-items:center;gap:28px;">
+            <a href="#" data-nav-to="hero-section">The Pain</a>
+            <a href="#" data-nav-to="chaos-pin-container">The Chaos</a>
+            <a href="#" data-nav-to="bridge-pin-container">The Bridge</a>
+        </div>
+
+        <!-- Divider -->
+        <div class="nav-divider"></div>
+
+        <!-- WhatsApp CTA -->
+        <a href="https://wa.me/919XXXXXXXXX" class="nav-cta">
+            <!-- WhatsApp icon -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"
+                style="position:relative;z-index:1;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            <span>WhatsApp Us</span>
+        </a>
+
+    </nav>
+
+    <!-- Phase 1: The Vendor's Pain (Hero) -->
+    <section id="hero-section" data-scroll-section
+        class="min-h-[80vh] flex items-center justify-center px-6 pt-40 pb-20 relative overflow-hidden">
+        <div class="max-w-4xl w-full text-center z-10">
+
+            <h1 id="vendor-headline"
+                class="font-display text-6xl md:text-8xl font-normal leading-tight mb-10 tracking-tighter">
+                Grow Your Event <br>
+                Business with <span class="serif-italic text-dutuk-maroon">Dutuk</span>
+            </h1>
+            <div id="vendor-subtext"
+                class="text-xl md:text-2xl font-light text-dutuk-charcoal/70 mb-12 max-w-2xl mx-auto leading-relaxed space-y-6">
+                <p>Get real event bookings from customers in Chennai. No middlemen. No time waste. 🚀
+                </p>
+                <p class="text-dutuk-charcoal font-semibold italic">✨ Limited early vendor slots available
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-stretch">
+                <a href="https://wa.me/919445775756" id="hero-wa-btn"
+                    class="relative inline-flex items-center justify-center px-10 py-5 bg-dutuk-maroon text-white border border-dutuk-maroon rounded-full font-display font-bold text-lg shadow-luxury overflow-hidden transition-all duration-700">
+                    <span class="hero-wa-fill" aria-hidden="true"></span>
+                    <div class="hero-wa-label relative z-10 flex items-center gap-3 transition-colors duration-350">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="shrink-0">
+                            <path
+                                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                        </svg>
+                        WhatsApp Us
+                    </div>
+                </a>
+                <a href="#register"
+                    class="relative inline-flex items-center justify-center px-10 py-5 bg-white border border-dutuk-maroon text-dutuk-maroon rounded-full font-display font-bold text-lg shadow-ethereal transition-all duration-700 opacity-90 hover:scale-105 hover:shadow-luxury">
+                    📋 Register as Vendor
+                </a>
+            </div>
+        </div>
+
+        <!-- Chaos Dots Background -->
+        <div id="dots-container" class="absolute inset-0 pointer-events-none"></div>
+    </section>
+
+    <!-- Phase 2: The User's Chaos (Pinned Snap Scroll) -->
+    <section id="chaos-pin-container" data-scroll-section class="relative bg-dutuk-alabaster lg:h-[300vh]">
+        <div id="chaos-section"
+            class="lg:sticky lg:top-0 lg:h-screen flex flex-col items-center justify-center lg:overflow-hidden px-6 py-10 min-h-screen">
+
+            <!-- Chaos header (animation target preserved) -->
+            <div id="chaos-header" class="text-center mb-10 relative z-30"
+                style="opacity: 0; transform: translateY(40px);">
+            </div>
+
+            <!-- 3-col layout -->
+            <div
+                class="relative z-30 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[220px_1fr_220px] xl:grid-cols-[260px_1fr_260px] gap-6 xl:gap-12 items-center">
+
+                <!-- Left bubbles -->
+                <div class="hidden lg:flex flex-col gap-5 items-end">
+                    <div class="bubble-card" style="opacity:0;transform:scale(0.7) translateX(-24px);">
+                        <svg width="24" height="24" fill="none" stroke="#800000" stroke-width="1.8" viewBox="0 0 24 24">
+                            <line x1="12" y1="1" x2="12" y2="23" stroke-linecap="round" />
+                            <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke-linecap="round" />
+                        </svg>
+                        <span>Genuine event<br>inquiries</span>
+                    </div>
+                    <div class="bubble-card" style="opacity:0;transform:scale(0.7) translateX(-24px);">
+                        <svg width="24" height="24" fill="none" stroke="#800000" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-linecap="round" />
+                        </svg>
+                        <span>Transparent<br>communication</span>
+                    </div>
+                    <div class="bubble-card bubble-card--sm" style="opacity:0;transform:scale(0.7) translateX(-24px);">
+                        <svg width="22" height="22" fill="none" stroke="#800000" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <span>Customer ratings<br>& reviews</span>
+                    </div>
+                </div>
+
+                <!-- Center: heading + desc -->
+                <div class="text-center">
+                    <div id="chaos-header-text" style="opacity:0;transform:translateY(30px);">
+                        <h2 class="font-display text-5xl md:text-7xl font-normal leading-[1.1] tracking-tight">
+                            We connect event <br>
+                            <span class="serif-italic text-dutuk-maroon">vendors & clients.</span>
+                        </h2>
+                    </div>
+                    <div id="chaos-desc" class="mt-6" style="opacity:0;transform:translateY(20px);">
+                        <p
+                            class="text-lg md:text-xl text-dutuk-charcoal/65 font-normal leading-relaxed max-w-md mx-auto">
+                            Customers enter their budget & event details. We match them with you. <br>
+                            <span class="text-dutuk-charcoal font-semibold italic">You receive genuine leads & booking
+                                opportunities.</span>
+                        </p>
+                        <div class="mt-10 flex flex-col items-center gap-2">
+                            <span class="text-[9px] tracking-[0.45em] uppercase text-dutuk-charcoal/55">Trust &
+                                Safety</span>
+                            <div class="w-px h-10 bg-gradient-to-b from-dutuk-maroon/20 to-dutuk-maroon rounded-full">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right bubbles -->
+                <div class="hidden lg:flex flex-col gap-5 items-start">
+                    <div class="bubble-card" style="opacity:0;transform:scale(0.7) translateX(24px);">
+                        <svg width="24" height="24" fill="none" stroke="#800000" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                        <span>Professional<br>platform support</span>
+                    </div>
+                    <div class="bubble-card" style="opacity:0;transform:scale(0.7) translateX(24px);">
+                        <svg width="24" height="24" fill="none" stroke="#800000" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                            <line x1="9" y1="16" x2="15" y2="16" />
+                        </svg>
+                        <span>Priority listing<br>for early vendors</span>
+                    </div>
+                    <div class="bubble-card bubble-card--sm" style="opacity:0;transform:scale(0.7) translateX(24px);">
+                        <svg width="22" height="22" fill="none" stroke="#800000" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <span>No fee<br>initially</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <!-- Phase 3: The Bridge (Pinned Snap Scroll) -->
+    <section id="bridge-pin-container" data-scroll-section class="relative bg-dutuk-alabaster lg:h-[300vh]">
+        <div id="bridge-section"
+            class="lg:sticky lg:top-0 lg:h-screen flex flex-col lg:flex-row items-center justify-center gap-16 lg:overflow-hidden px-8 md:px-20 py-16 lg:py-0">
+
+            <!-- Left: SVG Bridge Visual -->
+            <div class="order-2 lg:order-1 w-full lg:w-1/2 max-w-lg" id="bridge-visual-wrap" style="opacity:0;">
+                <div
+                    class="relative h-[320px] md:h-[420px] w-full bg-dutuk-beige rounded-[3rem] md:rounded-[4rem] shadow-ethereal overflow-hidden flex items-center justify-center p-4 md:p-8 border border-dutuk-maroon/5">
+                    <svg class="w-full h-full" viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path id="bridge-curve" class="bridge-path" d="M50 250C150 50 350 50 450 250" stroke="#800000"
+                            stroke-width="2.5" stroke-linecap="round" />
+
+                        <g class="bridge-node" opacity="0">
+                            <circle cx="50" cy="250" r="10" fill="#800000" />
+                            <text x="28" y="278" font-family="Inter" font-size="10" fill="#800000"
+                                font-weight="bold">VENDOR</text>
+                        </g>
+
+                        <g class="bridge-node" opacity="0">
+                            <circle cx="450" cy="250" r="10" fill="#800000" />
+                            <text x="432" y="278" font-family="Inter" font-size="10" fill="#800000"
+                                font-weight="bold">CLIENT</text>
+                        </g>
+
+                        <circle id="dutuk-link" cx="250" cy="150" r="15" fill="#800000" opacity="0" />
+                        <text id="dutuk-label" x="225" y="130" font-family="Playfair Display" font-style="italic"
+                            font-size="14" fill="#800000" font-weight="bold" opacity="0">DUTUK</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right: Bridge Text -->
+            <div class="order-1 lg:order-2 w-full lg:w-1/2 max-w-xl" id="bridge-text-wrap" style="opacity:0;">
+
+                <h2 class="font-display text-4xl md:text-7xl font-bold leading-tight mb-6 md:mb-8 tracking-tight">
+                    Earn More <span class="serif-italic text-dutuk-maroon">Bookings.</span>
+                </h2>
+                <p class="text-sm md:text-lg font-normal text-dutuk-charcoal/70 mb-8 md:mb-12 leading-relaxed">
+                    Dutuk is the structural connection. We take the hidden talent and the desperate client and bring
+                    them to one single table.
+                </p>
+                <ul class="space-y-7">
+                    <li class="flex items-center gap-5 group">
+                        <span
+                            class="w-10 h-px bg-dutuk-maroon/25 group-hover:w-16 transition-all duration-500 flex-shrink-0"></span>
+                        <span class="text-lg font-medium text-dutuk-charcoal tracking-tight">More Leads</span>
+                    </li>
+                    <li class="flex items-center gap-5 group">
+                        <span
+                            class="w-10 h-px bg-dutuk-maroon/25 group-hover:w-16 transition-all duration-500 flex-shrink-0"></span>
+                        <span class="text-lg font-medium text-dutuk-charcoal tracking-tight">More Bookings</span>
+                    </li>
+                    <li class="flex items-center gap-5 group">
+                        <span
+                            class="w-10 h-px bg-dutuk-maroon/25 group-hover:w-16 transition-all duration-500 flex-shrink-0"></span>
+                        <span class="text-lg font-medium text-dutuk-charcoal tracking-tight">More Income</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phase 4: How It Works (4-Step Vendor Timeline) -->
+    <section id="how-it-works" data-scroll-section class="relative bg-dutuk-alabaster lg:h-[500vh]">
+        <div id="hiw-sticky"
+            class="lg:sticky lg:top-0 lg:h-screen flex flex-col items-center justify-center lg:overflow-hidden px-6 md:px-20 py-20 lg:py-0">
+
+            <!-- Section Label -->
+            <div id="hiw-label" class="text-center mb-16">
+
+                <h2 class="font-display text-4xl md:text-6xl font-normal leading-tight tracking-tight">
+                    Four simple steps to start <br> <span class="serif-italic text-dutuk-maroon">growing your
+                        business.</span>
+                </h2>
+            </div>
+
+            <!-- Timeline Steps -->
+            <div class="relative w-full max-w-6xl mx-auto">
+
+                <!-- Connecting line -->
+                <div class="hidden md:block absolute top-10 left-[12.5%] right-[12.5%] h-px bg-dutuk-maroon/10"
+                    id="hiw-line" style="transform-origin: left; transform: scaleX(0);"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-6">
+
+                    <!-- Step 1: Register -->
+                    <div id="hiw-step-1" class="flex flex-col items-center text-center">
+                        <div class="relative mb-8">
+                            <div
+                                class="w-20 h-20 rounded-full bg-dutuk-maroon/8 border border-dutuk-maroon/15 flex items-center justify-center mb-4 mx-auto">
+                                <span class="font-display text-3xl font-normal text-dutuk-maroon italic">1</span>
+                            </div>
+                        </div>
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-1 bg-dutuk-maroon/5 rounded-full text-dutuk-maroon text-[10px] font-bold uppercase tracking-[0.3em] mb-4">
+                            Register
+                        </div>
+                        <h3 class="font-display text-xl md:text-2xl font-normal mb-4 tracking-tight">
+                            Register Your Business
+                        </h3>
+                        <p class="text-dutuk-charcoal/65 font-normal leading-relaxed text-sm">
+                            Create your vendor profile in minutes.
+                        </p>
+                    </div>
+
+                    <!-- Step 2: Receive Leads -->
+                    <div id="hiw-step-2" class="flex flex-col items-center text-center">
+                        <div class="relative mb-8">
+                            <div
+                                class="w-20 h-20 rounded-full bg-dutuk-maroon/8 border border-dutuk-maroon/15 flex items-center justify-center mb-4 mx-auto">
+                                <span class="font-display text-3xl font-normal text-dutuk-maroon italic">2</span>
+                            </div>
+                        </div>
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-1 bg-slate-400/10 rounded-full text-slate-500 text-[10px] font-bold uppercase tracking-[0.3em] mb-4">
+                            Inquiries
+                        </div>
+                        <h3 class="font-display text-xl md:text-2xl font-normal mb-4 tracking-tight">
+                            Receive event leads
+                        </h3>
+                        <p class="text-dutuk-charcoal/65 font-normal leading-relaxed text-sm">
+                            Get inquiries from customers near you.
+                        </p>
+                    </div>
+
+                    <!-- Step 3: Confirm -->
+                    <div id="hiw-step-3" class="flex flex-col items-center text-center">
+                        <div class="relative mb-8">
+                            <div
+                                class="w-20 h-20 rounded-full bg-dutuk-maroon/8 border border-dutuk-maroon/15 flex items-center justify-center mb-4 mx-auto">
+                                <span class="font-display text-3xl font-normal text-dutuk-maroon italic">3</span>
+                            </div>
+                        </div>
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-1 bg-dutuk-maroon/5 rounded-full text-dutuk-maroon text-[10px] font-bold uppercase tracking-[0.3em] mb-4">
+                            Connect
+                        </div>
+                        <h3 class="font-display text-xl md:text-2xl font-normal mb-4 tracking-tight">
+                            Confirm & provide service
+                        </h3>
+                        <p class="text-dutuk-charcoal/65 font-normal leading-relaxed text-sm">
+                            Connect directly and finalize the booking.
+                        </p>
+                    </div>
+
+                    <!-- Step 4: Pay/Grow -->
+                    <div id="hiw-step-4" class="flex flex-col items-center text-center">
+                        <div class="relative mb-8">
+                            <div
+                                class="w-20 h-20 rounded-full bg-dutuk-maroon flex items-center justify-center mb-4 mx-auto shadow-lg shadow-dutuk-maroon/20">
+                                <span class="font-display text-3xl font-normal text-white italic">4</span>
+                            </div>
+                        </div>
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-1 bg-dutuk-maroon/10 rounded-full text-dutuk-maroon text-[10px] font-bold uppercase tracking-[0.3em] mb-4">
+                            Grow
+                        </div>
+                        <h3 class="font-display text-xl md:text-2xl font-normal mb-4 tracking-tight">
+                            Get paid & grow
+                        </h3>
+                        <p class="text-dutuk-charcoal/65 font-normal leading-relaxed text-sm">
+                            Earn, build reviews, and grow your reputation.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CTA nudge -->
+            <div id="hiw-cta" class="mt-16 text-center">
+                <p class="text-dutuk-charcoal/60 text-sm font-medium italic">Simple. Structured. Built for you.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phase 5: Who Can Join (The Ecosystem) -->
+    <section id="ecosystem-section" data-scroll-section class="py-32 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-8 md:px-20 text-center relative z-10">
+
+            <h2 class="font-display text-4xl md:text-6xl font-normal mb-20 tracking-tight">
+                Who can join <span class="serif-italic">the circle?</span>
+            </h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Ecosystem cards -->
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v2" />
+                            <path d="M12 18v4" />
+                            <path d="M4.93 4.93l1.41 1.41" />
+                            <path d="M17.66 17.66l1.41 1.41" />
+                            <path d="M2 12h2" />
+                            <path d="M20 12h2" />
+                            <path d="M4.93 19.07l1.41-1.41" />
+                            <path d="M17.66 6.34l1.41-1.41" />
+                            <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Catering
+                        Services</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+                            <path d="M12 7v5l3 3" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Decoration
+                        & Balloon Setup</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Photography
+                        & Videography</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13" />
+                            <circle cx="6" cy="18" r="3" />
+                            <circle cx="18" cy="16" r="3" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">DJs
+                        & Entertainment</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Event
+                        Planners</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 21h18" />
+                            <path d="M9 8h1" />
+                            <path d="M9 12h1" />
+                            <path d="M9 16h1" />
+                            <path d="M14 8h1" />
+                            <path d="M14 12h1" />
+                            <path d="M14 16h1" />
+                            <path d="M5 21V3.9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2V21" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Venues
+                        & Party Halls</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 4L5 18" />
+                            <path d="M15 3l6 6" />
+                            <path d="M3 15l6 6" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Makeup
+                        Artists</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19h16V5H4v14z" />
+                            <path d="M8 22h8" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-[10px] text-center uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Rental
+                        & Stage<br>Setup</span>
+                </div>
+                <div
+                    class="eco-card p-10 bg-dutuk-beige rounded-[2.5rem] border border-dutuk-maroon/5 flex flex-col items-center justify-center gap-6 eco-group hover:bg-dutuk-maroon transition-all duration-700">
+                    <div
+                        class="w-16 h-16 rounded-full bg-white flex items-center justify-center eco-group-hover:scale-110 transition-transform duration-500">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="1" />
+                            <circle cx="19" cy="12" r="1" />
+                            <circle cx="5" cy="12" r="1" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs uppercase font-bold tracking-[0.2em] eco-group-hover:text-white transition-colors">Others</span>
+                </div>
+            </div>
+            <p class="mt-20 text-dutuk-charcoal/60 font-medium italic">And many others. If you provide a service for
+                events, you belong
+                here.</p>
+        </div>
+    </section>
+
+    <!-- Phase 6: Why Join (The Advantage) -->
+    <section id="advantage-section" data-scroll-section class="py-40 bg-dutuk-alabaster overflow-hidden">
+        <div class="max-w-7xl mx-auto px-8 md:px-20">
+            <div class="text-center mb-24">
+
+                <h2 class="font-display text-4xl md:text-6xl font-normal tracking-tight">
+                    Why vendors <span class="serif-italic text-dutuk-maroon">join Dutuk.</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+                <!-- Without Dutuk -->
+                <div
+                    class="p-12 md:p-16 rounded-[4rem] bg-white shadow-ethereal border border-dutuk-maroon/5 relative overflow-hidden group">
+                    <div class="flex items-center gap-4 mb-10">
+                        <div
+                            class="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-sm">
+                            ✕</div>
+                        <h3 class="font-display text-3xl italic">Without Dutuk</h3>
+                    </div>
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4 text-dutuk-charcoal/75 font-normal">
+                            <span class="text-red-500 mt-1 font-bold">•</span> Irregular bookings
+                        </li>
+                        <li class="flex items-start gap-4 text-dutuk-charcoal/75 font-normal">
+                            <span class="text-red-500 mt-1 font-bold">•</span> Depend on agents & middlemen
+                        </li>
+                        <li class="flex items-start gap-4 text-dutuk-charcoal/75 font-normal">
+                            <span class="text-red-500 mt-1 font-bold">•</span> Price bargaining & time waste
+                        </li>
+                        <li class="flex items-start gap-4 text-dutuk-charcoal/75 font-normal">
+                            <span class="text-red-500 mt-1 font-bold">•</span> Hard to find quality customers
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- With Dutuk -->
+                <div
+                    class="p-12 md:p-16 rounded-[4rem] bg-dutuk-maroon text-white shadow-luxury border border-white/10 relative overflow-hidden group">
+                    <div class="flex items-center gap-4 mb-10">
+                        <div
+                            class="w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center text-sm">
+                            ✓</div>
+                        <h3 class="font-display text-3xl italic">With Dutuk</h3>
+                    </div>
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4 text-white/80">
+                            <span class="text-white mt-1">•</span> Direct customer leads
+                        </li>
+                        <li class="flex items-start gap-4 text-white/80">
+                            <span class="text-white mt-1">•</span> More bookings every month
+                        </li>
+                        <li class="flex items-start gap-4 text-white/80">
+                            <span class="text-white mt-1">•</span> Verified customer requests
+                        </li>
+                        <li class="flex items-start gap-4 text-white/80">
+                            <span class="text-white mt-1">•</span> Build trust with ratings & reviews
+                        </li>
+                        <li class="flex items-start gap-4 text-white/80">
+                            <span class="text-white mt-1">•</span> Grow your business visibility
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <section id="resolution-section" data-scroll-section class="py-20 md:py-40 px-6 bg-white md:bg-dutuk-alabaster">
+        <div class="max-w-6xl mx-auto md:rounded-[5rem] relative group md:shadow-ethereal">
+            <div
+                class="hidden md:block absolute inset-0 bg-dutuk-maroon opacity-[0.02] group-hover:opacity-[0.05] transition-opacity duration-1000">
+            </div>
+            <div
+                class="relative py-12 md:py-24 px-6 md:px-32 text-center md:m-4 md:rounded-[4rem] md:border md:border-dutuk-maroon/5 md:bg-white/40 md:backdrop-blur-sm">
+                <h2
+                    class="font-display text-3xl md:text-8xl font-normal text-dutuk-charcoal mb-6 md:mb-8 tracking-tighter leading-tight md:leading-[1.1]">
+                    Start getting more <br class="hidden md:block">
+                    <span class="serif-italic">bookings today.</span>
+                </h2>
+                <div
+                    class="text-dutuk-charcoal/65 text-base md:text-xl font-normal mb-12 md:mb-16 space-y-4 max-w-2xl mx-auto">
+                    <p class="md:hidden">The system is ready. The bridge is built. All you have to do is cross it.</p>
+                    <p class="hidden md:block italic">The system is ready. The bridge is built. All you have to do is
+                        cross it.</p>
+                    <p class="font-bold pt-4 text-dutuk-maroon text-lg">📞 <a href="tel:+919445775756"
+                            class="underline">+91 94457 75756</a></p>
+                </div>
+
+                <div id="resolution-ctas" class="flex flex-col md:flex-row items-center justify-center gap-5 md:gap-6">
+                    <a href="https://wa.me/919XXXXXXXXX"
+                        class="group relative px-10 md:px-14 py-5 md:py-7 bg-dutuk-maroon text-white font-display font-medium text-lg md:text-xl rounded-full shadow-luxury hover:scale-105 transition-all duration-700 overflow-hidden w-full max-w-xs md:w-auto">
+                        <span class="relative z-10">WhatsApp Us</span>
+                        <div
+                            class="absolute inset-0 bg-dutuk-charcoal translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-out">
+                        </div>
+                    </a>
+
+                    <a href="#register"
+                        class="group relative px-10 md:px-12 py-5 md:py-7 bg-white md:bg-white border border-transparent md:border-dutuk-maroon/20 text-dutuk-charcoal md:text-dutuk-charcoal font-display font-medium text-lg md:text-xl rounded-full shadow-luxury md:shadow-ethereal hover:shadow-luxury hover:scale-105 transition-all duration-700 overflow-hidden w-full max-w-xs md:w-auto flex items-center justify-center gap-3">
+                        <div class="text-left flex items-center justify-center">
+                            <span class="text-lg md:text-xl font-bold">📋 Register Now</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+        // ─── Detect device ───
+        const isDesktop = window.innerWidth >= 1024;
+        const scrollContainer = document.querySelector("[data-scroll-container]");
+        let locoScroll = null;
+        let SC = null; // scroller reference: scrollContainer on desktop, null (=window) on mobile
+
+        if (isDesktop) {
+            // ─── Desktop: Locomotive Scroll + GSAP ScrollTrigger Proxy ───
+            locoScroll = new LocomotiveScroll({
+                el: scrollContainer,
+                smooth: true,
+                multiplier: 0.9,
+                lerp: 0.08,
+                smartphone: { smooth: false },
+                tablet: { smooth: false }
+            });
+
+            locoScroll.on("scroll", ScrollTrigger.update);
+
+            ScrollTrigger.scrollerProxy(scrollContainer, {
+                scrollTop(value) {
+                    return arguments.length
+                        ? locoScroll.scrollTo(value, { duration: 0, disableLerp: true })
+                        : locoScroll.scroll.instance.scroll.y;
+                },
+                getBoundingClientRect() {
+                    return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+                },
+                pinType: scrollContainer.style.transform ? "transform" : "fixed"
+            });
+
+            ScrollTrigger.addEventListener("refresh", () => locoScroll.update());
+            SC = scrollContainer;
+        } else {
+            // ─── Mobile: NO Locomotive Scroll — use native browser scroll ───
+            // Remove data-scroll-container behavior so native scroll works
+            scrollContainer.removeAttribute('data-scroll-container');
+            SC = null; // null = GSAP uses window/document as scroller
+        }
+
+        // ─── Scroller config helper ───
+        // Returns { scroller: SC } only on desktop, empty object on mobile
+        const scrollerOpts = SC ? { scroller: SC } : {};
+
+        // 1. Hero Reveal
+        const heroTl = gsap.timeline();
+        heroTl.from("#vendor-headline", { opacity: 0, y: 100, duration: 2, ease: "power4.out" })
+            .from("#vendor-subtext", { opacity: 0, y: 40, duration: 2, ease: "power3.out" }, "-=1.5")
+            .from(".group.relative .relative.rounded-\\[4rem\\]", { opacity: 0, x: 50, rotate: 2, duration: 2, ease: "power4.out" }, "-=1.8");
+
+        // Chaos Dots — desktop only, reduced count (15 instead of 50)
+        if (isDesktop) {
+            const dotsContainer = document.getElementById('dots-container');
+            const DOT_COUNT = 15;
+            for (let i = 0; i < DOT_COUNT; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'chaos-dot';
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.top = Math.random() * 100 + '%';
+                dotsContainer.appendChild(dot);
+
+                gsap.to(dot, {
+                    x: (Math.random() - 0.5) * 300,
+                    y: (Math.random() - 0.5) * 300,
+                    duration: 15 + Math.random() * 15,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+            }
+        }
+
+        // 2. Bubble cards
+        const bubbles = gsap.utils.toArray('.bubble-card');
+
+
+        // ╔══════════════════════════════════════════════════════╗
+        // ║  PAUSED TIMELINES — content only (no navbar)        ║
+        // ╚══════════════════════════════════════════════════════╝
+
+        // Chaos content
+        const chaosTl = gsap.timeline({ paused: true })
+            .to("#chaos-header", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" })
+            .to("#chaos-header-text", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.5")
+            .to(bubbles, {
+                opacity: 1, scale: 1, x: 0,
+                stagger: { each: 0.1, from: "start" },
+                duration: 0.7, ease: "back.out(1.7)"
+            }, "-=0.4")
+            .to("#chaos-desc", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.2");
+
+        // Bridge: text + visual slide-in
+        const bridgeEntryTl = gsap.timeline({ paused: true })
+            .fromTo("#bridge-text-wrap",
+                { opacity: 0, x: isDesktop ? 50 : 0, y: isDesktop ? 0 : 30 },
+                { opacity: 1, x: 0, y: 0, duration: 1, ease: "power3.out" })
+            .fromTo("#bridge-visual-wrap",
+                { opacity: 0, x: isDesktop ? -50 : 0, y: isDesktop ? 0 : 30 },
+                { opacity: 1, x: 0, y: 0, duration: 1, ease: "power3.out" }, "-=0.85");
+
+        // Bridge: SVG draw — tightened durations so it completes quickly
+        const bridgeSvgTl = gsap.timeline({ paused: true })
+            .to(".bridge-path", { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut" })
+            .to(".bridge-node", { opacity: 1, stagger: 0.18, duration: 0.45, ease: "back.out(1.5)" }, "-=0.4")
+            .to("#dutuk-link", { opacity: 1, scale: 1.2, duration: 0.5, ease: "back.out(2)" }, "-=0.2")
+            .to("#dutuk-label", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, "-=0.2");
+
+        // HIW: heading + line
+        const hiwLabelTl = gsap.timeline({ paused: true })
+            .to("#hiw-label", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" })
+            .to("#hiw-line", { scaleX: 1, duration: 1.2, ease: "power2.inOut" }, "-=0.4");
+
+        // HIW: steps
+        const hiwStep1Tl = gsap.timeline({ paused: true })
+            .fromTo("#hiw-step-1", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" });
+        const hiwStep2Tl = gsap.timeline({ paused: true })
+            .fromTo("#hiw-step-2", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" });
+        const hiwStep3Tl = gsap.timeline({ paused: true })
+            .fromTo("#hiw-step-3", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" });
+        const hiwStep4Tl = gsap.timeline({ paused: true })
+            .fromTo("#hiw-step-4", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" })
+            .fromTo("#hiw-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, "-=0.4");
+
+        // On mobile, force-show HIW elements (GSAP fromTo sets them to opacity:0 on creation)
+        if (!isDesktop) {
+            gsap.set(["#hiw-label", "#hiw-step-1", "#hiw-step-2", "#hiw-step-3", "#hiw-step-4", "#hiw-cta", "#hiw-line"], { opacity: 1, y: 0 });
+        }
+
+        // Helpers: instantly show all content in a section
+        function completeChaosTl() {
+            gsap.set("#chaos-header", { opacity: 1, y: 0 });
+            gsap.set("#chaos-header-text", { opacity: 1, y: 0 });
+            gsap.set("#chaos-desc", { opacity: 1, y: 0 });
+            gsap.set(bubbles, { opacity: 1, scale: 1, x: 0 });
+        }
+        function completeBridgeTl() {
+            gsap.set("#bridge-text-wrap", { opacity: 1, x: 0 });
+            gsap.set("#bridge-visual-wrap", { opacity: 1, x: 0 });
+            gsap.set(".bridge-path", { strokeDashoffset: 0 });
+            gsap.set(".bridge-node", { opacity: 1 });
+            gsap.set("#dutuk-link", { opacity: 1, scale: 1.2 });
+            gsap.set("#dutuk-label", { opacity: 1, y: 0 });
+        }
+        function completeHiwTl() {
+            gsap.set("#hiw-label", { opacity: 1, y: 0 });
+            gsap.set("#hiw-line", { scaleX: 1 });
+            gsap.set("#hiw-step-1", { opacity: 1, y: 0 });
+            gsap.set("#hiw-step-2", { opacity: 1, y: 0 });
+            gsap.set("#hiw-step-3", { opacity: 1, y: 0 });
+            gsap.set("#hiw-step-4", { opacity: 1, y: 0 });
+            gsap.set("#hiw-cta", { opacity: 1, y: 0 });
+        }
+
+        // ── SCROLL TRIGGERS — desktop: pin+snap+play/reverse | mobile: simple reveals ──
+
+        if (isDesktop) {
+            // 3. CHAOS — pin only (no snap to avoid scroll-lock on reverse scroll)
+            ScrollTrigger.create({
+                trigger: "#chaos-pin-container", ...scrollerOpts,
+                start: "top top", end: "bottom bottom",
+                pin: "#chaos-section", pinType: "transform"
+            });
+            ScrollTrigger.create({
+                trigger: "#chaos-pin-container", ...scrollerOpts, start: "top 60%",
+                onEnter: () => { chaosTl.play(); },
+                onLeaveBack: () => { chaosTl.reverse(); }
+            });
+
+            // 4. BRIDGE — pin only (no snap)
+            ScrollTrigger.create({
+                trigger: "#bridge-pin-container", ...scrollerOpts,
+                start: "top top", end: "bottom bottom",
+                pin: "#bridge-section", pinType: "transform"
+            });
+            // Fire BOTH entry + SVG animations the moment bridge section enters viewport
+            ScrollTrigger.create({
+                trigger: "#bridge-pin-container", ...scrollerOpts, start: "top 60%",
+                onEnter: () => {
+                    bridgeEntryTl.play();
+                    // Small delay so slide-in finishes before SVG starts drawing
+                    gsap.delayedCall(0.6, () => bridgeSvgTl.play());
+                },
+                onLeaveBack: () => {
+                    bridgeSvgTl.reverse();
+                    bridgeEntryTl.reverse();
+                }
+            });
+
+            // 5. HOW IT WORKS — pin only (no snap)
+            ScrollTrigger.create({
+                trigger: "#how-it-works", ...scrollerOpts,
+                start: "top top", end: "bottom bottom",
+                pin: "#hiw-sticky", pinType: "transform"
+            });
+            ScrollTrigger.create({
+                trigger: "#how-it-works", ...scrollerOpts, start: "top 60%",
+                onEnter: () => hiwLabelTl.play(),
+                onLeaveBack: () => hiwLabelTl.reverse()
+            });
+            ScrollTrigger.create({
+                trigger: "#how-it-works", ...scrollerOpts, start: "20% top",
+                onEnter: () => hiwStep1Tl.play(),
+                onLeaveBack: () => hiwStep1Tl.reverse()
+            });
+            ScrollTrigger.create({
+                trigger: "#how-it-works", ...scrollerOpts, start: "40% top",
+                onEnter: () => hiwStep2Tl.play(),
+                onLeaveBack: () => hiwStep2Tl.reverse()
+            });
+            ScrollTrigger.create({
+                trigger: "#how-it-works", ...scrollerOpts, start: "60% top",
+                onEnter: () => hiwStep3Tl.play(),
+                onLeaveBack: () => hiwStep3Tl.reverse()
+            });
+            ScrollTrigger.create({
+                trigger: "#how-it-works", ...scrollerOpts, start: "80% top",
+                onEnter: () => hiwStep4Tl.play(),
+                onLeaveBack: () => hiwStep4Tl.reverse(),
+                onLeave: () => gsap.to("#navbar", { autoAlpha: 1, y: 0, duration: 0.4 })
+            });
+
+            // Hide HIW elements initially — only on desktop, so mobile sees them immediately
+            gsap.set(["#hiw-label", "#hiw-step-1", "#hiw-step-2", "#hiw-step-3", "#hiw-step-4", "#hiw-cta"], { opacity: 0, y: 40 });
+
+        } else {
+            // ── MOBILE: lightweight scroll-reveal animations, NO Locomotive, NO pin/snap ──
+            const mo = (el, vars) => gsap.fromTo(el, { opacity: 0, y: vars.y ?? 30 }, {
+                opacity: 1, y: 0, duration: vars.d ?? 0.8, ease: vars.ease ?? "power3.out",
+                scrollTrigger: { trigger: vars.trigger ?? el, start: "top 95%", once: true }
+            });
+
+            // Chaos reveals
+            mo("#chaos-header", { trigger: "#chaos-pin-container" });
+            mo("#chaos-header-text", { trigger: "#chaos-pin-container", y: 20, d: 0.9 });
+            mo("#chaos-desc", { trigger: "#chaos-pin-container", y: 20, d: 0.7 });
+
+            // Bridge reveals
+            mo("#bridge-visual-wrap", { trigger: "#bridge-pin-container", y: 20, d: 0.9 });
+            mo("#bridge-text-wrap", { trigger: "#bridge-pin-container", y: 20, d: 0.9 });
+            gsap.fromTo(".bridge-path", { opacity: 0 }, {
+                opacity: 1, duration: 0.9, ease: "power2.out",
+                scrollTrigger: { trigger: "#bridge-pin-container", start: "top 95%", once: true }
+            });
+            gsap.fromTo(".bridge-node, #dutuk-link, #dutuk-label", { opacity: 0 }, {
+                opacity: 1, stagger: 0.25, duration: 0.6, ease: "power2.out",
+                scrollTrigger: { trigger: "#bridge-pin-container", start: "top 85%", once: true }
+            });
+
+            // HIW reveals — disabled on mobile, content renders statically
+
+            // Ecosystem reveals removed — rendered natively, hover transitions via CSS
+
+            // Advantage reveals
+            gsap.from("#advantage-section h2, #advantage-section .grid > div", {
+                scrollTrigger: { trigger: "#advantage-section", start: "top 95%", once: true },
+                y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power3.out"
+            });
+        }
+
+
+        // ── 6. Global Alive Reveals (skip pinned sections) ────────
+        const pinnedIds = new Set(['chaos-pin-container', 'bridge-pin-container', 'how-it-works', 'resolution-section', 'advantage-section']);
+        gsap.utils.toArray('section').forEach(section => {
+            if (pinnedIds.has(section.id)) return;
+            gsap.from(section.querySelectorAll('h2, p, .group'), {
+                scrollTrigger: { trigger: section, ...scrollerOpts, start: "top 95%", once: !isDesktop },
+                y: 50, opacity: 0, duration: 2, stagger: 0.2, ease: "power4.out"
+            });
+        });
+
+        if (isDesktop) {
+            // Ecosystem reveals - Desktop (rendered natively, hover via CSS)
+
+            // Advantage reveals - Desktop
+            gsap.from("#advantage-section h2, #advantage-section .grid > div", {
+                scrollTrigger: { trigger: "#advantage-section", ...scrollerOpts, start: "top 90%", once: true },
+                y: 30, opacity: 0, duration: 0.7, stagger: 0.12, ease: "power3.out"
+            });
+        }
+
+        // Dedicated Resolution section animation
+        gsap.from("#resolution-section h2, #resolution-section p, #resolution-section #resolution-ctas", {
+            scrollTrigger: { trigger: "#resolution-section", ...scrollerOpts, start: "top 98%", once: !isDesktop },
+            y: 30, opacity: 0, duration: 1.2, stagger: 0.15, ease: "power3.out"
+        });
+
+        // Navbar scroll class toggle (CSS handles the frosted glass effect)
+        // ─── Shared scroll position helper (works with all Locomotive Scroll builds) ───
+        function getScrollY() {
+            if (locoScroll) {
+                try {
+                    // v4 Locomotive API
+                    return locoScroll.scroll.instance.scroll.y;
+                } catch (e) { }
+                try {
+                    // v5 API
+                    return locoScroll.lenisInstance ? locoScroll.lenisInstance.scroll : 0;
+                } catch (e) { }
+            }
+            return window.scrollY || document.documentElement.scrollTop || 0;
+        }
+
+        // ─── Helper: navigate to a section by ID ───
+        function navToSection(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (locoScroll) {
+                locoScroll.scrollTo(el, { offset: -60, duration: 1200 });
+            } else {
+                const top = el.getBoundingClientRect().top + window.scrollY - 80;
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+        }
+
+        // ─── Nav link click delegation (data-nav-to attribute) ───
+        document.querySelectorAll('[data-nav-to]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('data-nav-to');
+                navToSection(targetId);
+                // Navigate to section
+            });
+        });
+
+        // ─── Navbar frosted glass on scroll ───
+        const navEl = document.getElementById('navbar');
+        function updateNavbar() {
+            if (getScrollY() > 60) {
+                navEl.classList.add('scrolled');
+            } else {
+                navEl.classList.remove('scrolled');
+            }
+        }
+        if (locoScroll) {
+            locoScroll.on('scroll', updateNavbar);
+        } else {
+            window.addEventListener('scroll', updateNavbar, { passive: true });
+        }
+        updateNavbar();
+
+        // ─── Scroll-to-top button ───
+        const scrollTopBtn = document.getElementById('scroll-top-btn');
+        function updateScrollTopBtn() {
+            const y = getScrollY();
+            if (y > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        }
+        if (locoScroll) {
+            locoScroll.on('scroll', updateScrollTopBtn);
+        } else {
+            window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
+        }
+        // Also poll once per second as a fallback for Locomotive Scroll builds that don't emit 'scroll' events reliably
+        setInterval(updateScrollTopBtn, 800);
+        scrollTopBtn.addEventListener('click', () => {
+            navToSection('hero-section');
+        });
+
+        // Final refresh — MUST be last
+        ScrollTrigger.refresh();
+        setTimeout(() => {
+            ScrollTrigger.refresh();
+            if (locoScroll) locoScroll.update();
+        }, 200);
+
+    </script>
+    <!-- Scroll to top button -->
+    <button id="scroll-top-btn" aria-label="Back to top" title="Back to top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
+
+</body>
+
+</html>
